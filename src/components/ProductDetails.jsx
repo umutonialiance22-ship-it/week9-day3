@@ -12,8 +12,8 @@ export default function ProductDetails({ id, onClose, onSelect }) {
   const moreProducts = related ? related.products.filter((p) => p.id !== product.id) : []
 
   return (
-    <section className="rounded-xl border bg-white p-6 shadow">
-      <button onClick={onClose} className="mb-4 text-sm underline">Close</button>
+    <section className="detail-panel rounded-xl border bg-white p-6 shadow">
+      <button onClick={onClose} className="mb-4 text-sm underline">← Back to collection</button>
 
       <div className="grid gap-6 md:grid-cols-2">
         <img src={product.thumbnail} alt={product.title} className="aspect-square w-full rounded-xl bg-slate-100 object-cover" />

@@ -19,7 +19,7 @@ export default function AddProductForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-3 rounded-xl border bg-white p-4">
+    <form onSubmit={handleSubmit} className="add-product-form max-w-md space-y-3 rounded-xl border bg-white p-4">
       <h2 className="font-semibold">Add product</h2>
 
       <label className="block text-sm">
