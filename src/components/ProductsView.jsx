@@ -1,41 +1,24 @@
 import { useState } from "react"
-import { useQuery, keepPreviousData } from "@tanstack/react-query"
 import { ErrorBoundary } from "react-error-boundary"
+import { useProducts } from "../features/products/queries"
 import ProductGridSkeleton from "./ProductGridSkeleton"
 import ErrorState from "./ErrorState"
 import EmptyState from "./EmptyState"
 import Spinner from "./Spinner"
 import ReviewsWidget from "./ReviewsWidget"
 import WidgetFallback from "./WidgetFallback"
+import ProductDetails from "./ProductDetails"
+import AddProductForm from "./AddProductForm"
 import { useDelayedFlag } from "../hooks/useDelayedFlag"
 
 const categories = ["all", "smartphones", "laptops", "fragrances", "groceries"]
 
-async function fetchProducts({ category, query }) {
-  let url = "https://dummyjson.com/products?limit=12"
-
-  if (query) {
-    url = `https://dummyjson.com/products/search?q=${encodeURIComponent(query)}`
-  } else if (category !== "all") {
-    url = `https://dummyjson.com/products/category/${category}`
-  }
-
-  const res = await fetch(url)
-  if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`)
-  }
-  return res.json()
-}
-
 export default function ProductsView() {
   const [category, setCategory] = useState("all")
   const [query, setQuery] = useState("")
+  const [selectedId, setSelectedId] = useState(null)
 
-  const { data, status, error, refetch, isFetching } = useQuery({
-    queryKey: ["products", category, query],
-    queryFn: () => fetchProducts({ category, query }),
-    placeholderData: keepPreviousData,
-  })
+  const { data, status, error, refetch, isFetching } = useProducts({ category, query })
 
   const showSpinner = useDelayedFlag(isFetching, 300)
 
@@ -84,13 +67,17 @@ export default function ProductsView() {
           }`}
         >
           {data.products.map((p) => (
-            <article key={p.id} className="overflow-hidden rounded-xl bg-white shadow">
+            <button
+              key={p.id}
+              onClick={() => setSelectedId(p.id)}
+              className="overflow-hidden rounded-xl bg-white text-left shadow hover:shadow-md"
+            >
               <img src={p.thumbnail} alt={p.title} className="aspect-square w-full bg-slate-100 object-cover" />
               <div className="p-4">
                 <h3 className="font-medium">{p.title}</h3>
                 <p className="text-slate-600">${p.price}</p>
               </div>
-            </article>
+            </button>
           ))}
         </div>
       </>
@@ -115,12 +102,21 @@ export default function ProductsView() {
             <option key={c} value={c}>{c}</option>
           ))}
         </select>
+        {isFetching && data && (
+          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-800">Refreshing…</span>
+        )}
         {showSpinner && <Spinner />}
       </div>
 
       <p aria-live="polite" className="sr-only">{statusMessage}</p>
 
+      {selectedId && (
+        <ProductDetails id={selectedId} onClose={() => setSelectedId(null)} onSelect={setSelectedId} />
+      )}
+
       {content}
+
+      <AddProductForm />
 
       <ErrorBoundary FallbackComponent={WidgetFallback} onError={(err) => console.error(err)}>
         <ReviewsWidget />
